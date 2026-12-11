@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AegisRisk AI | Habitation Disaster Risk & Carrying-Capacity DSS</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Leaflet GIS Map CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-['Plus_Jakarta_Sans'] antialiased selection:bg-red-500 selection:text-white">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-50 backdrop-blur-xl bg-slate-950/80 border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-red-600 via-rose-500 to-amber-500 flex items-center justify-center shadow-lg shadow-red-500/20 ring-1 ring-white/20">
+                    <i class="fa-solid fa-shield-halved text-white text-xl"></i>
+                </div>
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">AEGIS-RISK</span>
+                        <span class="px-2 py-0.5 text-xs font-semibold uppercase tracking-wider rounded-md bg-red-500/10 text-red-400 border border-red-500/20">AI DSS</span>
+                    </div>
+                    <p class="text-xs text-slate-400 font-medium">Habitation Disaster Risk Zoning & Carrying-Capacity System</p>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <nav class="hidden md:flex items-center space-x-1 bg-slate-900/90 p-1.5 rounded-2xl border border-slate-800/80 shadow-inner">
+                <button onclick="switchTab('overview')" id="tab-overview" class="nav-tab active">
+                    <i class="fa-solid fa-chart-pie mr-2 text-xs"></i>Overview
+                </button>
+                <button onclick="switchTab('map')" id="tab-map" class="nav-tab">
+                    <i class="fa-solid fa-map-location-dot mr-2 text-xs"></i>GIS Map
+                </button>
+                <button onclick="switchTab('simulator')" id="tab-simulator" class="nav-tab">
+                    <i class="fa-solid fa-sliders mr-2 text-xs"></i>Risk Simulator
+                </button>
+                <button onclick="switchTab('batch')" id="tab-batch" class="nav-tab">
+                    <i class="fa-solid fa-file-csv mr-2 text-xs"></i>Batch Audit
+                </button>
+                <button onclick="switchTab('validation')" id="tab-validation" class="nav-tab">
+                    <i class="fa-solid fa-microscope mr-2 text-xs"></i>Model Validation
+                </button>
+            </nav>
+
+            <!-- System Status Indicator -->
+            <div class="flex items-center space-x-3">
+                <div class="flex items-center space-x-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>K-Means++ Active</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- ============================================================ -->
+        <!-- TAB 1: EXECUTIVE OVERVIEW -->
+        <!-- ============================================================ -->
+        <section id="view-overview" class="tab-view space-y-8">
+            <!-- Hero Title -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-b from-slate-900 to-slate-950 p-8 border border-slate-800/80 shadow-2xl">
+                <div class="absolute -top-24 -right-24 w-96 h-96 bg-red-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                
+                <div class="relative z-10 max-w-3xl">
+                    <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-slate-800/80 border border-slate-700/60 text-xs text-slate-300 mb-4 font-mono">
+                        <i class="fa-solid fa-database text-rose-400"></i>
+                        <span>1,500 Habitations Assessed | 5 Geographic Typologies</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-3">
+                        Unsupervised Multi-Hazard Segmentation & <span class="bg-gradient-to-r from-red-400 via-rose-400 to-amber-400 bg-clip-text text-transparent">Carrying-Capacity Auditing</span>
+                    </h1>
+                    <p class="text-slate-400 text-base leading-relaxed">
+                        Evaluates localized settlement vulnerability by clustering high-dimensional hazard exposure, population density, and infrastructure coping thresholds into standardized Red-Zone emergency risk tiers.
+                    </p>
+                </div>
+            </div>
+
+            <!-- KPI Cards Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div class="stat-card">
+                    <div class="flex items-center justify-between text-slate-400 mb-3">
+                        <span class="text-xs font-semibold uppercase tracking-wider">Total Habitations</span>
+                        <div class="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center">
+                            <i class="fa-solid fa-building-shield"></i>
+                        </div>
+                    </div>
+                    <div class="text-3xl font-extrabold text-white" id="stat-total-habs">1,500</div>
+                    <p class="text-xs text-slate-500 mt-2">Monitored across regional district</p>
+                </div>
+
+                <div class="stat-card border-red-500/20 bg-gradient-to-b from-red-950/20 to-slate-900/60">
+                    <div class="flex items-center justify-between text-red-400 mb-3">
+                        <span class="text-xs font-semibold uppercase tracking-wider">Tier 1 (Red Zone)</span>
+                        <div class="w-8 h-8 rounded-lg bg-red-500/10 text-red-400 flex items-center justify-center">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-baseline space-x-2">
+                        <span class="text-3xl font-extrabold text-red-400" id="stat-red-habs">276</span>
+                        <span class="text-xs font-semibold text-red-400/80 px-2 py-0.5 rounded bg-red-500/10" id="stat-red-pct">18.4%</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-2">Critical emergency intervention priority</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="flex items-center justify-between text-slate-400 mb-3">
+                        <span class="text-xs font-semibold uppercase tracking-wider">Population at Critical Risk</span>
+                        <div class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center">
+                            <i class="fa-solid fa-users-rays"></i>
+                        </div>
+                    </div>
+                    <div class="text-3xl font-extrabold text-amber-300" id="stat-red-pop">3.4M</div>
+                    <p class="text-xs text-slate-500 mt-2">Residing in Tier 1 vulnerable zones</p>
+                </div>
+
+                <div class="stat-card border-emerald-500/20 bg-gradient-to-b from-emerald-950/20 to-slate-900/60">
+                    <div class="flex items-center justify-between text-emerald-400 mb-3">
+                        <span class="text-xs font-semibold uppercase tracking-wider">Deficit Detection Sensitivity</span>
+                        <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
+                            <i class="fa-solid fa-check-double"></i>
+                        </div>
+                    </div>
+                    <div class="text-3xl font-extrabold text-emerald-400">69.9%</div>
+                    <p class="text-xs text-slate-500 mt-2">Precision capturing carrying-capacity shock</p>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Tier Breakdown -->
+                <div class="glass-card p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Risk Tier Segmentation</h3>
+                            <p class="text-xs text-slate-400">K-Means++ 4-tier disaster zoning</p>
+                        </div>
+                        <span class="px-2.5 py-1 text-xs font-mono bg-slate-800 rounded-lg text-slate-300 border border-slate-700">k=4 Clusters</span>
+                    </div>
+                    <div class="h-64 flex items-center justify-center">
+                        <canvas id="chart-tier-distribution"></canvas>
+                    </div>
+                </div>
+
+                <!-- Typology Breakdown -->
+                <div class="glass-card p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Typology Vulnerability Profile</h3>
+                            <p class="text-xs text-slate-400">Habitations distributed across terrain types</p>
+                        </div>
+                        <span class="px-2.5 py-1 text-xs font-mono bg-slate-800 rounded-lg text-slate-300 border border-slate-700">Geospatial</span>
+                    </div>
+                    <div class="h-64 flex items-center justify-center">
+                        <canvas id="chart-typology-distribution"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- TAB 2: INTERACTIVE GIS MAP -->
+        <!-- ============================================================ -->
+        <section id="view-map" class="tab-view hidden space-y-6">
+            <div class="glass-card p-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-map-location-dot text-rose-500"></i>
+                            Geospatial Habitation Vulnerability Explorer
+                        </h2>
+                        <p class="text-xs text-slate-400">Interactive spatial map showing habitations color-coded by unsupervised Red-Zone tiers</p>
+                    </div>
+                    
+                    <!-- Controls -->
+                    <div class="flex flex-wrap items-center gap-3">
+                        <select id="map-filter-tier" onchange="filterMapMarkers()" class="filter-select">
+                            <option value="All">All Risk Tiers</option>
+                            <option value="Tier 1 (Red Zone)">Tier 1 (Red Zone)</option>
+                            <option value="Tier 2 (Orange Zone)">Tier 2 (Orange Zone)</option>
+                            <option value="Tier 3 (Yellow Zone)">Tier 3 (Yellow Zone)</option>
+                            <option value="Tier 4 (Green Zone)">Tier 4 (Green Zone)</option>
+                        </select>
+
+                        <select id="map-filter-typo" onchange="filterMapMarkers()" class="filter-select">
+                            <option value="All">All Typologies</option>
+                            <option value="Coastal Marine">Coastal Marine</option>
+                            <option value="Riverine Basin">Riverine Basin</option>
+                            <option value="Highland Slopes">Highland Slopes</option>
+                            <option value="Dense Urban Ward">Dense Urban Ward</option>
+                            <option value="Arid Plains">Arid Plains</option>
+                        </select>
+
+                        <div class="relative">
+                            <input type="text" id="map-search" placeholder="Search Habitation ID..." oninput="filterMapMarkers()" class="bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-red-500 w-48">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Leaflet Map Container -->
+                <div id="gis-map" class="w-full h-[600px] rounded-2xl overflow-hidden border border-slate-800 shadow-inner z-0"></div>
+
+                <!-- Map Legend -->
+                <div class="mt-4 flex flex-wrap items-center justify-between text-xs text-slate-400 bg-slate-900/60 p-3 rounded-xl border border-slate-800">
+                    <div class="flex items-center space-x-6">
+                        <span class="flex items-center space-x-2"><span class="w-3 h-3 rounded-full bg-red-500"></span><span>Tier 1 (Red Zone - Critical)</span></span>
+                        <span class="flex items-center space-x-2"><span class="w-3 h-3 rounded-full bg-amber-500"></span><span>Tier 2 (Orange Zone - High)</span></span>
+                        <span class="flex items-center space-x-2"><span class="w-3 h-3 rounded-full bg-yellow-400"></span><span>Tier 3 (Yellow Zone - Moderate)</span></span>
+                        <span class="flex items-center space-x-2"><span class="w-3 h-3 rounded-full bg-emerald-500"></span><span>Tier 4 (Green Zone - Resilient)</span></span>
+                    </div>
+                    <span class="font-mono text-slate-500" id="map-marker-count">Showing 1,500 habitations</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- TAB 3: REAL-TIME HABITATION RISK SIMULATOR -->
+        <!-- ============================================================ -->
+        <section id="view-simulator" class="tab-view hidden space-y-8">
+            <!-- Header & Presets -->
+            <div class="glass-card p-6">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-amber-500"></i>
+                            Real-Time Habitation Risk Predictor & What-If Stress Tester
+                        </h2>
+                        <p class="text-xs text-slate-400">Input custom parameters or test disaster shock scenarios to predict risk tier and carrying-capacity deficits live</p>
+                    </div>
+
+                    <!-- Presets -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider mr-1">Presets:</span>
+                        <button onclick="loadPreset('coastal_storm')" class="preset-btn">🌊 Coastal Surge</button>
+                        <button onclick="loadPreset('urban_slum')" class="preset-btn">🏙️ Urban Slum Flood</button>
+                        <button onclick="loadPreset('highland_quake')" class="preset-btn">🏔️ Highland Landslide</button>
+                        <button onclick="loadPreset('resilient_smart')" class="preset-btn">🛡️ Resilient Smart Ward</button>
+                    </div>
+                </div>
+
+                <!-- Input Form Grid -->
+                <form id="simulator-form" onsubmit="event.preventDefault(); runPrediction();" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+                        <!-- Column 1: Multi-Hazard Exposure -->
+                        <div class="form-section">
+                            <h3 class="form-section-title text-rose-400">
+                                <i class="fa-solid fa-volcano mr-1.5"></i> 1. Multi-Hazard Exposure
+                            </h3>
+
+                            <div class="form-field">
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span>Flood Susceptibility Index</span>
+                                    <span class="font-mono font-bold text-rose-400" id="val-flood">0.72</span>
+                                </div>
+                                <input type="range" id="input-flood" min="0" max="1" step="0.01" value="0.72" oninput="updateVal('flood', this.value)" class="slider-range">
+                            </div>
+
+                            <div class="form-field">
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span>Seismic Hazard PGA (g)</span>
+                                    <span class="font-mono font-bold text-rose-400" id="val-pga">0.24 g</span>
+                                </div>
+                                <input type="range" id="input-pga" min="0.02" max="0.50" step="0.01" value="0.24" oninput="updateVal('pga', this.value, ' g')" class="slider-range">
+                            </div>
+
+                            <div class="form-field">
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span>Landslide Hazard Score</span>
+                                    <span class="font-mono font-bold text-rose-400" id="val-landslide">0.35</span>
+                                </div>
+                                <input type="range" id="input-landslide" min="0" max="1" step="0.01" value="0.35" oninput="updateVal('landslide', this.value)" class="slider-range">
+                            </div>
+
+                            <div class="form-field">
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span>Cyclone Wind & Surge Risk</span>
+                                    <span class="font-mono font-bold text-rose-400" id="val-cyclone">0.65</span>
+                                </div>
+                                <input type="range" id="input-cyclone" min="0" max="1" step="0.01" value="0.65" oninput="updateVal('cyclone', this.value)" class="slider-range">
+                            </div>
+
+                            <div class="form-field">
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span>Drought Aridity Index</span>
+                                    <span class="font-mono font-bold text-rose-400" id="val-drought">0.20</span>
+                                </div>
+                                <input type="range" id="input-drought" min="0" max="1" step="0.01" value="0.20" oninput="updateVal('drought', this.value)" class="slider-range">
+                            </div>
+                        </div>
+
+                        <!-- Column 2: Demographic Vulnerability -->
+                        <div class="form-section">
+                            <h3 class="form-section-title text-amber-400">
+                                <i class="fa-solid fa-users mr-1.5"></i> 2. Demographic Vulnerability
+                            </h3>
+
+                            <div class="form-field">
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span>Population Density (people/km²)</span>
+                                    <span class="font-mono font-bold text-amber-400" id="val-pop-density">8,500</span>
+                                </div>
+                                <input type="range" id="input-pop-density" min="200" max="45000" step="100" value="8500" oninput="updateVal('pop-density', Number(this.value).toLocaleString())" class="slider-range">
+                            </div>
+
+                            <div class="form-field">
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span>Elderly & Child Dependency Ratio</span>
+                                    <span class="font-mono font-bold text-amber-400" id="val-dependency">0.28</span>
+                                </div>
+                                <input type="range" id="input-dependency" min="0.05" max="0.55" step="0.01" value="0.28" oninput="updateVal('dependency', this.value)" class="slider-range">
+                            </div>
+
+                            <div class="form-field">
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span>Informal / Kutcha Housing Ratio</span>
+                                    <span class="font-mono font-bold text-amber-400" id="val-housing">0.52</span>
+                                </div>
+                                <input type="range" id="input-housing" min="0.05" max="0.85" step="0.01" value="0.52" oninput="updateVal('housing', this.value)" class="slider-range">
+                            </div>
+
+                            <div class="form-field">
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span>Nighttime Floating Population Ratio</span>
+                                    <span class="font-mono font-bold text-amber-400" id="val-floating">30%</span>
+                                </div>
+                                <input type="range" id="input-floating" min="0" max="1" step="0.05" value="0.30" oninput="updateVal('floating', Math.round(this.value*100) + '%')" class="slider-range">
+                            </div>
+
+                            <div class="form-field">
+                                <label class="text-xs text-slate-300 block mb-1">Settlement Name</label>
+                                <input type="text" id="input-hab-name" value="Ward-Omega-North" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white">
+                            </div>
+                        </div>
+
+                        <!-- Column 3: Infrastructure Coping Capacity -->
+                        <div class="form-section">
+                            <h3 class="form-section-title text-emerald-400">
+                                <i class="fa-solid fa-hospital-user mr-1.5"></i> 3. Infrastructure Coping Capacity
+                            </h3>
+
+                            <div class="form-field">
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span>Evacuation Shelter Spaces / 1k</span>
+                                    <span class="font-mono font-bold text-emerald-400" id="val-shelter">8.5</span>
+                                </div>
+                                <input type="range" id="input-shelter" min="0" max="40" step="0.5" value="8.5" oninput="updateVal('shelter', this.value)" class="slider-range">
+                            </div>
+
+                            <div class="form-field">
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span>Hospital Surge Beds / 10k</span>
+                                    <span class="font-mono font-bold text-emerald-400" id="val-beds">14.0</span>
+                                </div>
+                                <input type="range" id="input-beds" min="2" max="50" step="0.5" value="14.0" oninput="updateVal('beds', this.value)" class="slider-range">
+                            </div>
+
+                            <div class="form-field">
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span>All-Weather Road Connectivity</span>
+                                    <span class="font-mono font-bold text-emerald-400" id="val-roads">45%</span>
+                                </div>
+                                <input type="range" id="input-roads" min="10" max="100" step="1" value="45" oninput="updateVal('roads', this.value + '%')" class="slider-range">
+                            </div>
+
+                            <div class="form-field">
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span>EMS Response Time (minutes)</span>
+                                    <span class="font-mono font-bold text-emerald-400" id="val-response">65 min</span>
+                                </div>
+                                <input type="range" id="input-response" min="10" max="150" step="1" value="65" oninput="updateVal('response', this.value + ' min')" class="slider-range">
+                            </div>
+
+                            <div class="form-field">
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span>Backup Power & Microgrids</span>
+                                    <span class="font-mono font-bold text-emerald-400" id="val-power">40%</span>
+                                </div>
+                                <input type="range" id="input-power" min="10" max="100" step="1" value="40" oninput="updateVal('power', this.value + '%')" class="slider-range">
+                            </div>
+
+                            <div class="form-field">
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span>Drainage Clearance Capacity</span>
+                                    <span class="font-mono font-bold text-emerald-400" id="val-drainage">38%</span>
+                                </div>
+                                <input type="range" id="input-drainage" min="10" max="100" step="1" value="38" oninput="updateVal('drainage', this.value + '%')" class="slider-range">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="flex justify-center pt-2">
+                        <button type="submit" class="px-8 py-3.5 rounded-2xl bg-gradient-to-r from-red-600 via-rose-600 to-amber-600 text-white font-bold text-sm shadow-xl shadow-red-600/20 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center space-x-2">
+                            <i class="fa-solid fa-bolt-lightning text-amber-300"></i>
+                            <span>Execute K-Means Risk Classification & Carrying Capacity Audit</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Prediction Results Output Card (Dynamic) -->
+            <div id="prediction-result" class="glass-card p-6 border-red-500/40 relative overflow-hidden transition-all duration-500">
+                <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-6 border-b border-slate-800">
+                    <div>
+                        <div class="flex items-center space-x-3 mb-2">
+                            <span class="text-xs font-mono uppercase tracking-wider text-slate-400" id="out-hab-name">Ward-Omega-North</span>
+                            <span class="px-3 py-1 text-xs font-extrabold rounded-full bg-red-500/20 text-red-400 border border-red-500/30" id="out-tier-badge">Tier 1 (Red Zone)</span>
+                        </div>
+                        <h3 class="text-2xl font-black text-white" id="out-tier-title">Critical Emergency Risk Priority</h3>
+                        <p class="text-xs text-slate-400 mt-1" id="out-tier-desc">Immediate pre-disaster evacuation protocol required; hazard load overwhelms local infrastructure.</p>
+                    </div>
+
+                    <!-- Score Badges -->
+                    <div class="flex items-center space-x-4">
+                        <div class="text-center p-3 rounded-2xl bg-slate-900 border border-slate-800 min-w-[120px]">
+                            <div class="text-xs text-slate-400 mb-1">Carrying Capacity</div>
+                            <div class="text-2xl font-extrabold text-red-400 font-mono" id="out-capacity-score">41.8 / 100</div>
+                            <div class="text-[10px] text-red-400 font-semibold" id="out-deficit-badge">DEFICIT OVERLOAD</div>
+                        </div>
+
+                        <div class="text-center p-3 rounded-2xl bg-slate-900 border border-slate-800 min-w-[120px]">
+                            <div class="text-xs text-slate-400 mb-1">Red Centroid Dist (d)</div>
+                            <div class="text-2xl font-extrabold text-slate-200 font-mono" id="out-dist-red">0.842</div>
+                            <div class="text-[10px] text-slate-400">Euclidean distance</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Radar & Action Directives -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-6">
+                    <div>
+                        <h4 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-radar text-rose-400"></i>
+                            Multidimensional Profile vs Regional Benchmark
+                        </h4>
+                        <div class="h-64 flex items-center justify-center">
+                            <canvas id="chart-radar-profile"></canvas>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h4 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-clipboard-check text-emerald-400"></i>
+                            Actionable Disaster Authority Directives (NDRF / SDMA)
+                        </h4>
+                        <ul class="space-y-2.5 text-xs text-slate-300" id="out-recommendations-list">
+                            <!-- Populated dynamically -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- TAB 4: BATCH CSV PREDICTOR & TRACKER -->
+        <!-- ============================================================ -->
+        <section id="view-batch" class="tab-view hidden space-y-6">
+            <div class="glass-card p-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-file-csv text-blue-400"></i>
+                            Batch Habitation CSV Audit & Classifier
+                        </h2>
+                        <p class="text-xs text-slate-400">Upload a spreadsheet of settlements to run automated Red-Zone clustering and carrying-capacity stress testing</p>
+                    </div>
+
+                    <a href="/api/template" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-xs font-semibold text-slate-300 border border-slate-700 flex items-center space-x-2 transition-all">
+                        <i class="fa-solid fa-download text-blue-400"></i>
+                        <span>Download Sample CSV Template</span>
+                    </a>
+                </div>
+
+                <!-- Drag & Drop Zone -->
+                <div id="drop-zone" class="border-2 border-dashed border-slate-700 hover:border-red-500/60 rounded-3xl p-10 text-center transition-all bg-slate-900/40 cursor-pointer">
+                    <input type="file" id="csv-file-input" accept=".csv" class="hidden" onchange="handleFileUpload(event)">
+                    <div class="w-16 h-16 rounded-2xl bg-slate-800/80 text-slate-400 flex items-center justify-center mx-auto mb-4">
+                        <i class="fa-solid fa-cloud-arrow-up text-2xl text-rose-500"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-white mb-1">Drag and drop your habitations CSV here</h3>
+                    <p class="text-xs text-slate-400 mb-4">Supports multi-hazard, demographic, and infrastructure columns</p>
+                    <button type="button" onclick="document.getElementById('csv-file-input').click()" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white border border-slate-600 transition-all">
+                        Browse Files
+                    </button>
+                </div>
+
+                <!-- Batch Results Container -->
+                <div id="batch-results-container" class="hidden mt-8 space-y-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-lg font-bold text-white" id="batch-summary-title">Processed 50 Habitations</h3>
+                            <p class="text-xs text-slate-400">Batch clustering & carrying-capacity breakdown</p>
+                        </div>
+                        <button onclick="downloadEnrichedCSV()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all flex items-center space-x-2">
+                            <i class="fa-solid fa-file-export"></i>
+                            <span>Export Enriched CSV</span>
+                        </button>
+                    </div>
+
+                    <!-- Batch Results Table -->
+                    <div class="overflow-x-auto rounded-2xl border border-slate-800">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-900 text-slate-400 uppercase font-mono tracking-wider">
+                                <tr>
+                                    <th class="p-3.5">Habitation Name</th>
+                                    <th class="p-3.5">Predicted Risk Tier</th>
+                                    <th class="p-3.5">Carrying Capacity</th>
+                                    <th class="p-3.5">Deficit Shock</th>
+                                    <th class="p-3.5">Red Centroid Dist</th>
+                                    <th class="p-3.5">Hazard Exposure</th>
+                                </tr>
+                            </thead>
+                            <tbody id="batch-table-body" class="divide-y divide-slate-800/80 bg-slate-950/60 font-mono">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- TAB 5: MODEL VALIDATION & PCA INSIGHTS -->
+        <!-- ============================================================ -->
+        <section id="view-validation" class="tab-view hidden space-y-8">
+            <div class="glass-card p-6">
+                <div class="mb-6">
+                    <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-microscope text-purple-400"></i>
+                        Disaster Authority Ground-Truth Validation & Model Analytics
+                    </h2>
+                    <p class="text-xs text-slate-400">Rigorous external cluster validity, confusion matrix analysis, and carrying-capacity stress testing</p>
+                </div>
+
+                <!-- Validation Metrics Row -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                    <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+                        <div class="text-xs text-slate-400 mb-1">Quadratic Weighted Kappa (κ)</div>
+                        <div class="text-2xl font-black text-emerald-400 font-mono" id="val-kappa">0.6001</div>
+                        <div class="text-[10px] text-slate-500 mt-1">Substantial ordinal tier alignment</div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+                        <div class="text-xs text-slate-400 mb-1">Spearman Rank Correlation (ρ)</div>
+                        <div class="text-2xl font-black text-blue-400 font-mono" id="val-spearman">-0.6569</div>
+                        <div class="text-[10px] text-slate-500 mt-1">p = 5.53 × 10⁻¹⁸⁶ (Strict inverse)</div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+                        <div class="text-xs text-slate-400 mb-1">Normalized Mutual Info (NMI)</div>
+                        <div class="text-2xl font-black text-purple-400 font-mono" id="val-nmi">0.1997</div>
+                        <div class="text-[10px] text-slate-500 mt-1">Information-theoretic agreement</div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+                        <div class="text-xs text-slate-400 mb-1">Hidden Risks Uncovered</div>
+                        <div class="text-2xl font-black text-rose-400 font-mono">538</div>
+                        <div class="text-[10px] text-slate-500 mt-1">Overlooked by static checklists</div>
+                    </div>
+                </div>
+
+                <!-- Confusion Matrix & PCA Charts -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="text-base font-bold text-white mb-3">Confusion Matrix (Authority Benchmark vs K-Means Tiers)</h3>
+                        <div class="overflow-x-auto rounded-xl border border-slate-800">
+                            <table class="w-full text-center text-xs font-mono">
+                                <thead class="bg-slate-900 text-slate-400">
+                                    <tr>
+                                        <th class="p-2 text-left">Authority / ML</th>
+                                        <th class="p-2 text-red-400">Tier 1</th>
+                                        <th class="p-2 text-amber-400">Tier 2</th>
+                                        <th class="p-2 text-yellow-400">Tier 3</th>
+                                        <th class="p-2 text-emerald-400">Tier 4</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-800 bg-slate-950" id="table-cm-body">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-base font-bold text-white mb-3">Optimal k Clustering Evaluation Curve</h3>
+                        <div class="h-64 flex items-center justify-center">
+                            <canvas id="chart-optimal-k"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

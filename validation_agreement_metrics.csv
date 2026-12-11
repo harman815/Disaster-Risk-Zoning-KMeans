@@ -1,0 +1,2 @@
+Adjusted_Rand_Index_ARI,Normalized_Mutual_Info_NMI,Homogeneity_Score,Completeness_Score,V_Measure_Score,Quadratic_Weighted_Kappa
+0.1079,0.1997,0.1896,0.211,0.1997,0.6001

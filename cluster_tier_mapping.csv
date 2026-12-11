@@ -1,0 +1,5 @@
+cluster_id,risk_tier,cvdi_score
+0,Tier 1 (Red Zone),0.4534545577504579
+1,Tier 2 (Orange Zone),0.07879370338372617
+2,Tier 3 (Yellow Zone),-0.2976058921379315
+3,Tier 4 (Green Zone),-0.299785461936889
